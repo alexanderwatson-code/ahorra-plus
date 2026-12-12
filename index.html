@@ -1,232 +1,154 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ahorra+</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5f6b7a;--bd:#dde2e8;--pri:#0f766e;--ptx:#fff;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--okbg:#dcfce7;--warnbg:#fef3c7;--badbg:#fee2e2}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1418;--card:#1a2127;--tx:#eef1f4;--mut:#9aa7b4;--bd:#2d3741;--pri:#2dd4bf;--ptx:#06201c;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--okbg:#14351f;--warnbg:#3a2c0b;--badbg:#3f1616}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:460px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:0}
-h2{font-size:15px;margin:0 0 8px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
-.mut{color:var(--mut);font-size:14px}
-.big{font-size:44px;font-weight:700;margin:4px 0}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}
-.bar>i{display:block;height:100%;background:var(--pri)}
-.bar.ok>i{background:var(--ok)}.bar.warn>i{background:var(--warn)}.bar.bad>i{background:var(--bad)}
-label{display:block;font-size:14px;margin:12px 0 4px}
-input[type=number],input[type=text],input[type=time]{width:100%;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:12px 14px}
-button.p{background:var(--pri);color:var(--ptx);border-color:var(--pri);font-weight:600;width:100%;margin-top:12px}
-button.s{width:100%;margin-top:8px}
-button.l{border:0;background:none;color:var(--mut);padding:6px;font-size:14px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
-.row:first-of-type{border-top:0}
-.banner{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
-.chk{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:15px}
-.hide{display:none}
-.err{color:var(--bad);font-size:14px;margin-top:8px}
-</style>
-</head>
-<body>
-<main>
-
-<section id="v-cfg" class="hide">
-  <div class="top"><h1>Ahorra+</h1></div>
-  <div class="card">
-    <h2>Configuración</h2>
-    <p class="mut">Se hace una sola vez. Puedes corregirla durante el mes.</p>
-    <label for="c-ing">Ingreso del mes (S/)</label>
-    <input id="c-ing" type="number" inputmode="decimal" min="0" step="0.01">
-    <label for="c-fij">Gastos fijos del mes (S/)</label>
-    <input id="c-fij" type="number" inputmode="decimal" min="0" step="0.01">
-    <label for="c-met">Meta de ahorro del mes (S/)</label>
-    <input id="c-met" type="number" inputmode="decimal" min="0" step="0.01">
-    <div class="chk"><input id="c-rem" type="checkbox"><label for="c-rem" style="margin:0">Recordatorio diario para anotar mis gastos</label></div>
-    <label for="c-hora">Hora del recordatorio</label>
-    <input id="c-hora" type="time" value="20:00">
-    <p class="mut">El aviso aparece dentro de la app y, si das permiso, como notificación mientras la página esté abierta.</p>
-    <div id="c-err" class="err"></div>
-    <button id="c-save" class="p">Guardar</button>
-    <button id="c-cancel" class="s hide">Cancelar</button>
-    <button id="c-reset" class="l hide">Borrar todos mis datos</button>
-  </div>
-</section>
-
-<section id="v-home" class="hide">
-  <div class="top"><h1>Ahorra+</h1><button id="h-cfg" class="l">Ajustes</button></div>
-  <div id="h-banner" class="banner hide"></div>
-  <div class="card">
-    <div class="mut">Disponible hoy</div>
-    <div id="h-disp" class="big">S/ 0.00</div>
-    <div class="bar" id="h-bar"><i></i></div>
-    <div id="h-msg" class="mut"></div>
-    <button id="h-add" class="p">Registrar gasto</button>
-    <button id="h-nada" class="s">Hoy no gasté nada</button>
-  </div>
-  <div class="card">
-    <h2>Gastos de hoy</h2>
-    <div id="h-list"></div>
-  </div>
-  <div class="card">
-    <h2>Resumen del mes</h2>
-    <div class="bar"><i id="h-mbar"></i></div>
-    <div id="h-mes" class="mut"></div>
-  </div>
-</section>
-
-<section id="v-add" class="hide">
-  <div class="top"><h1>Registrar gasto</h1></div>
-  <div class="card">
-    <label for="a-monto">Monto (S/)</label>
-    <input id="a-monto" type="number" inputmode="decimal" min="0" step="0.01">
-    <label for="a-nota">Nota (opcional)</label>
-    <input id="a-nota" type="text" maxlength="60" placeholder="Ej.: almuerzo">
-    <div id="a-err" class="err"></div>
-    <button id="a-save" class="p">Guardar</button>
-    <button id="a-cancel" class="s">Cancelar</button>
-  </div>
-</section>
-
-</main>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f3f6f4;color:#1b2b24}
+#app{max-width:460px;margin:0 auto;padding:14px 14px 80px}
+h1{font-size:20px;margin:6px 0 2px}h2{font-size:15px;margin:0 0 8px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0001}
+.big{border-radius:18px;text-align:center;padding:20px;color:#fff}
+.big .n{font-size:46px;font-weight:800;line-height:1.1}.g{background:#1f9d6b}.y{background:#d99a00}.r{background:#d64545}
+label{display:block;font-size:13px;margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #c5d1ca;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;background:#1f9d6b;color:#fff;cursor:pointer}
+button.s{background:#e3ebe6;color:#1b2b24}button.d{background:#fde4e4;color:#b02a2a}button.w{width:100%;margin-top:12px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{padding:6px 10px;border-radius:99px;background:#e3ebe6;font-size:13px;cursor:pointer}.chip.on{background:#1f9d6b;color:#fff}
+.bar{height:10px;background:#dfe8e2;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#1f9d6b}
+.item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eef2ef;font-size:14px}
+.item:last-child{border:0}.sm{font-size:12px;color:#5d6f66}.al{background:#fff4d6;border-left:4px solid #d99a00}.ok{background:#e4f6ec}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #dfe8e2}
+nav button{flex:1;background:none;color:#5d6f66;border-radius:0;padding:14px}nav button.on{color:#1f9d6b;border-top:3px solid #1f9d6b}
+</style></head><body><div id="app"></div>
 <script>
-const $ = s => document.querySelector(s);
-const KEY = 'ahorraplus.v2';
-let S = load();
-
-function load(){
-  try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {}
-  return { cfg: null, gastos: [], lastNotif: '', sinGasto: '' };
-}
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-
-const pad = n => String(n).padStart(2, '0');
-const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-const money = n => 'S/ ' + n.toFixed(2);
-const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function show(id){
-  ['v-cfg','v-home','v-add'].forEach(v => $('#' + v).classList.toggle('hide', v !== id));
-  window.scrollTo(0, 0);
-}
-
-/* Cálculo según la sección 11.1 del documento */
+const K='ahorra_v2',CATS=['Comida','Transporte','Delivery','Snacks','Otros'];
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{cfg:null,exp:[],off:0,none:{}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m=n=>'S/ '+n.toFixed(2);
+const now=()=>{const d=new Date();d.setDate(d.getDate()+S.off);return d};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let view='home',cat='',msg='';
 function calc(){
-  const d = new Date(), hoy = iso(d), mes = hoy.slice(0, 7), c = S.cfg;
-  const libre = c.ingreso - c.fijos - c.meta;
-  const mg = S.gastos.filter(g => g.fecha.startsWith(mes));
-  const antes = mg.filter(g => g.fecha < hoy).reduce((a, g) => a + g.monto, 0);
-  const hoyG = mg.filter(g => g.fecha === hoy);
-  const gh = hoyG.reduce((a, g) => a + g.monto, 0);
-  const dias = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1;
-  const diario = (libre - antes) / dias;
-  return { libre, antes, gh, hoyG, dias, diario, disp: diario - gh, gastadoMes: antes + gh, hoy };
+ const d=now(),t=ymd(d),mk=t.slice(0,7),c=S.cfg;
+ const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=dim-d.getDate()+1;
+ const ex=S.exp.filter(e=>e.date.startsWith(mk));
+ const free=c.income-c.fixed-c.goal;
+ const before=ex.filter(e=>e.date<t).reduce((a,e)=>a+e.amt,0);
+ const today=ex.filter(e=>e.date===t).reduce((a,e)=>a+e.amt,0);
+ const daily=(free-before)/left,total=before+today;
+ return{d,t,mk,dim,left,ex,free,today,daily,total,avail:daily-today,tom:left>1?(free-total)/(left-1):null};
 }
-
-/* Recordatorio diario */
-function pendiente(){
-  const c = S.cfg;
-  if (!c || !c.remOn) return false;
-  const d = new Date(), hoy = iso(d);
-  if (pad(d.getHours()) + ':' + pad(d.getMinutes()) < c.remTime) return false;
-  if (S.sinGasto === hoy) return false;
-  return !S.gastos.some(g => g.fecha === hoy);
+const done=t=>S.exp.some(e=>e.date===t)||S.none[t];
+function ants(k){ // gastos hormiga: 4+ gastos de S/15 o menos en 7 dias
+ const d=k.d,c=new Date(d);c.setDate(c.getDate()-6);const from=ymd(c);
+ const l=S.exp.filter(e=>e.date>=from&&e.date<=k.t&&e.amt<=15);
+ return{n:l.length,sum:l.reduce((a,e)=>a+e.amt,0)};
 }
-function tick(){
-  if (!S.cfg) return;
-  const hoy = iso(new Date());
-  if (pendiente() && S.lastNotif !== hoy && 'Notification' in window && Notification.permission === 'granted') {
-    try { new Notification('Ahorra+', { body: 'Todavía no registraste gastos hoy. Anótalos en segundos.' }); } catch (e) {}
-    S.lastNotif = hoy; save();
-  }
-  if (!$('#v-home').classList.contains('hide')) renderHome();
+function parse(s){
+ const r=s.match(/(\d+(?:[.,]\d{1,2})?)/);if(!r)return null;
+ const amt=parseFloat(r[1].replace(',','.'));
+ const note=s.replace(r[0],' ').replace(/(^|\s)(gast[eé]|pagu[eé]|compr[eé]|soles?|s\/)(?=\s|$)/gi,' ').replace(/^\s*(en|de|por|para)\s+/i,'').replace(/\s+/g,' ').trim();
+ return{amt,note};
 }
-
-function renderHome(){
-  const r = calc();
-  const el = $('#h-disp');
-  let cls = 'ok', msg = 'Vas bien. Puedes gastar hasta este monto hoy.';
-  if (r.diario <= 0 || r.disp <= 0) { cls = 'bad'; msg = 'Ya pasaste el límite de hoy. La diferencia se reparte y mañana baja un poco.'; }
-  else if (r.disp / r.diario < 0.3) { cls = 'warn'; msg = 'Cuidado: te queda poco por gastar hoy.'; }
-  el.textContent = money(r.disp);
-  el.className = 'big ' + cls;
-  const bar = $('#h-bar');
-  bar.className = 'bar ' + cls;
-  bar.firstElementChild.style.width = (r.diario > 0 ? Math.min(100, Math.max(0, r.gh / r.diario * 100)) : 100) + '%';
-  $('#h-msg').textContent = msg;
-
-  const ban = $('#h-banner');
-  if (pendiente()) { ban.textContent = 'Recordatorio: todavía no registraste gastos hoy. Si no gastaste nada, toca “Hoy no gasté nada”.'; ban.classList.remove('hide'); }
-  else ban.classList.add('hide');
-
-  $('#h-list').innerHTML = r.hoyG.length
-    ? r.hoyG.slice().reverse().map(g => '<div class="row"><span>' + esc(g.nota || 'Gasto') + '</span><span>' + money(g.monto) + ' <button class="l" data-del="' + g.id + '" aria-label="Borrar gasto">Borrar</button></span></div>').join('')
-    : '<p class="mut">Todavía no registraste gastos hoy.</p>';
-
-  const usado = r.libre > 0 ? Math.min(100, Math.max(0, r.gastadoMes / r.libre * 100)) : 100;
-  $('#h-mbar').style.width = usado + '%';
-  $('#h-mes').textContent = 'Gastado en el mes: ' + money(r.gastadoMes) + ' de ' + money(Math.max(r.libre, 0)) + ' libres. Presupuesto diario: ' + money(Math.max(r.diario, 0)) + ' (quedan ' + r.dias + ' días contando hoy).';
+function add(amt,note,c){
+ if(!(amt>0)||amt>100000){msg='Escribe un monto válido mayor a 0.';return false}
+ S.exp.push({id:Date.now()+Math.random(),amt:Math.round(amt*100)/100,note:note||'',cat:c||'',date:ymd(now())});
+ delete S.none[ymd(now())];save();msg='';return true;
 }
-
-function goHome(){ show('v-home'); renderHome(); }
-
-function goCfg(){
-  const c = S.cfg;
-  $('#c-ing').value = c ? c.ingreso : '';
-  $('#c-fij').value = c ? c.fijos : '';
-  $('#c-met').value = c ? c.meta : '';
-  $('#c-rem').checked = c ? c.remOn : false;
-  $('#c-hora').value = c ? c.remTime : '20:00';
-  $('#c-err').textContent = '';
-  $('#c-cancel').classList.toggle('hide', !c);
-  $('#c-reset').classList.toggle('hide', !c);
-  show('v-cfg');
+function cfgForm(btn){const c=S.cfg||{income:'',fixed:'',goal:'',rem:true,remAt:'20:00'};
+ return `<label>¿Cuánto ganas este mes? (S/)</label><input id="ci" type="number" inputmode="decimal" min="0" value="${c.income}">
+ <label>Gastos fijos del mes (alquiler, pasajes, servicios) (S/)</label><input id="cf" type="number" inputmode="decimal" min="0" value="${c.fixed}">
+ <label>¿Cuánto quieres ahorrar este mes? (S/)</label><input id="cg" type="number" inputmode="decimal" min="0" value="${c.goal}">
+ <label>Recordatorio diario</label><div class="row"><select id="cr"><option value="1" ${c.rem?'selected':''}>Activado</option><option value="0" ${c.rem?'':'selected'}>Desactivado</option></select><input id="ct" type="time" value="${c.remAt}"></div>
+ <p class="sm">Si tu ingreso es irregular, pon lo mínimo que esperas ganar y corrígelo durante el mes.</p>
+ <button class="w" onclick="saveCfg()">${btn}</button><p id="err" class="sm" style="color:#b02a2a">${msg}</p>`;
 }
-
-$('#c-save').onclick = () => {
-  const ing = parseFloat($('#c-ing').value), fij = parseFloat($('#c-fij').value) || 0, met = parseFloat($('#c-met').value) || 0;
-  const err = $('#c-err');
-  if (!(ing > 0)) { err.textContent = 'Escribe cuánto ganas en el mes.'; return; }
-  if (fij < 0 || met < 0) { err.textContent = 'Los montos no pueden ser negativos.'; return; }
-  if (ing - fij - met <= 0) { err.textContent = 'Tus gastos fijos y tu meta de ahorro igualan o superan tu ingreso. Ajusta los montos.'; return; }
-  const remOn = $('#c-rem').checked;
-  S.cfg = { ingreso: ing, fijos: fij, meta: met, remOn, remTime: $('#c-hora').value || '20:00' };
-  save();
-  if (remOn && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
-  goHome();
-};
-$('#c-cancel').onclick = goHome;
-$('#c-reset').onclick = () => {
-  if (confirm('¿Borrar todos tus datos de Ahorra+? Esto no se puede deshacer.')) {
-    S = { cfg: null, gastos: [], lastNotif: '', sinGasto: '' }; save(); goCfg();
-  }
-};
-$('#h-cfg').onclick = goCfg;
-$('#h-add').onclick = () => { $('#a-monto').value = ''; $('#a-nota').value = ''; $('#a-err').textContent = ''; show('v-add'); $('#a-monto').focus(); };
-$('#h-nada').onclick = () => { S.sinGasto = iso(new Date()); save(); renderHome(); };
-$('#a-cancel').onclick = goHome;
-$('#a-save').onclick = () => {
-  const m = parseFloat($('#a-monto').value);
-  if (!(m > 0)) { $('#a-err').textContent = 'Escribe un monto mayor a 0.'; return; }
-  S.gastos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), fecha: iso(new Date()), monto: Math.round(m * 100) / 100, nota: $('#a-nota').value.trim() });
-  save(); goHome();
-};
-['a-monto', 'a-nota'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#a-save').click(); }));
-$('#h-list').onclick = e => {
-  const id = e.target.getAttribute && e.target.getAttribute('data-del');
-  if (id) { S.gastos = S.gastos.filter(g => g.id !== id); save(); renderHome(); }
-};
-
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-setInterval(tick, 30000);
-
-if (S.cfg) goHome(); else goCfg();
-</script>
-</body>
-</html>
+function saveCfg(){
+ const v=id=>parseFloat(document.getElementById(id).value)||0;
+ const income=v('ci'),fixed=v('cf'),goal=v('cg');
+ if(income<=0){msg='Escribe cuánto ganas este mes.';return render()}
+ if(fixed+goal>=income){msg='Tus gastos fijos + tu meta de ahorro no pueden ser iguales o mayores a tu ingreso: no quedaría dinero para gastar.';return render()}
+ const rem=document.getElementById('cr').value==='1';
+ if(rem&&window.Notification&&Notification.permission==='default')Notification.requestPermission();
+ S.cfg={income,fixed,goal,rem,remAt:document.getElementById('ct').value||'20:00'};msg='';save();view='home';render();
+}
+function quick(){
+ const a=parseFloat(document.getElementById('ma').value.replace(',','.')),n=document.getElementById('mn').value.trim();
+ if(add(a,n,cat)){cat='';}render();
+}
+function nat(){
+ const p=parse(document.getElementById('mt').value);
+ if(!p){msg='No encontré un monto. Prueba: "gasté 15 en almuerzo".';return render()}
+ add(p.amt,p.note,'');render();
+}
+function del(id){S.exp=S.exp.filter(e=>e.id!==id);save();render()}
+function edit(id){const e=S.exp.find(x=>x.id===id);if(!e)return;
+ const a=parseFloat(String(prompt('Nuevo monto (S/):',e.amt)).replace(',','.'));
+ if(a>0){e.amt=a;const n=prompt('Nota:',e.note);if(n!==null)e.note=n;save();render()}}
+function none(){S.none[ymd(now())]=true;save();render()}
+function setCat(c){cat=cat===c?'':c;render()}
+function csv(){
+ const rows=['fecha,monto,nota,categoria',...S.exp.map(e=>[e.date,e.amt,'"'+e.note.replace(/"/g,'""')+'"',e.cat].join(','))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='ahorra-gastos.csv';a.click();
+}
+function demo(){
+ if(S.exp.length&&!confirm('Esto reemplaza tus gastos actuales por datos de ejemplo. ¿Continuar?'))return;
+ const d=now(),y=d.getFullYear(),mo=d.getMonth(),day=d.getDate();S.exp=[];S.none={};
+ const N=[['Almuerzo',12],['Taxi',9],['Snack',4],['Café',6],['Delivery',22],['Snack',5],['Menú',10],['Pasaje',3]];
+ for(let i=1;i<day;i++){for(let j=0;j<2+(i%2);j++){const x=N[(i*3+j)%N.length];
+  S.exp.push({id:Date.now()+i*10+j,amt:x[1],note:x[0],cat:'',date:ymd(new Date(y,mo,i))})}}
+ if(S.cfg===null)S.cfg={income:2000,fixed:900,goal:200,rem:true,remAt:'20:00'};
+ save();render();
+}
+function nextDay(){S.off++;save();render()}
+function reset(){if(confirm('Se borrarán todos tus datos de este navegador. ¿Seguro?')){S={cfg:null,exp:[],off:0,none:{}};save();view='home';render()}}
+function render(){
+ const A=document.getElementById('app');
+ if(!S.cfg){A.innerHTML=`<h1>Ahorra+</h1><p class="sm">Configúrala una sola vez y te diré cada día cuánto puedes gastar.</p><div class="card">${cfgForm('Ver mi “Disponible hoy”')}</div><button class="s w" onclick="demo()">Cargar datos de ejemplo (demostración)</button>`;return}
+ const k=calc();let h='';
+ if(view==='home'){
+  const col=k.daily<=0||k.avail<0?'r':(k.avail<k.daily*.25?'y':'g');
+  const txt=k.daily<=0?'Tu dinero libre del mes ya se agotó.':k.avail<0?'Te pasaste de hoy: se repartirá en los días que quedan.':col==='y'?'Vas justo: te queda poco por hoy.':'Vas bien. Puedes gastar esto hoy.';
+  const prot=Math.max(0,S.cfg.goal-Math.max(0,k.total-k.free)),pct=S.cfg.goal?Math.round(prot/S.cfg.goal*100):100;
+  const an=ants(k),days=new Set([...k.ex.map(e=>e.date),...Object.keys(S.none).filter(x=>x.startsWith(k.mk))]).size;
+  const rn=new Date(),hm=String(rn.getHours()).padStart(2,'0')+':'+String(rn.getMinutes()).padStart(2,'0');
+  h+=`<h1>Ahorra+</h1><div class="sm">${k.d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})}${S.off?' (día simulado)':''}</div>`;
+  if(S.cfg.rem&&hm>=S.cfg.remAt&&!done(k.t))h+=`<div class="card al"><b>⏰ Recordatorio:</b> aún no anotas gastos hoy.<br><button class="s" style="margin-top:8px" onclick="none()">No gasté nada hoy</button></div>`;
+  h+=`<div class="card big ${col}"><div>Disponible hoy</div><div class="n">${k.daily<=0?m(0):m(k.avail)}</div><div>${txt}</div></div>`;
+  if(k.tom!==null)h+=`<div class="sm" style="text-align:center">Mañana tendrás aprox. ${m(Math.max(0,k.tom))}</div>`;
+  if(an.n>=4)h+=`<div class="card al"><b>🐜 Gastos hormiga:</b> ${an.n} gastos pequeños (≤ S/ 15) en 7 días suman ${m(an.sum)}.</div>`;
+  h+=`<div class="card"><h2>Registrar gasto</h2><div class="row"><input id="ma" inputmode="decimal" placeholder="Monto (S/)" onkeydown="if(event.key==='Enter')quick()"><input id="mn" placeholder="Nota (opcional)" onkeydown="if(event.key==='Enter')quick()"></div>
+   <div class="chips">${CATS.map(c=>`<span class="chip ${cat===c?'on':''}" onclick="setCat('${c}')">${c}</span>`).join('')}</div><p class="sm" style="margin:6px 0 0">La categoría es opcional.</p>
+   <button class="w" onclick="quick()">Guardar</button>
+   <label>O escríbelo como en un chat</label><div class="row"><input id="mt" placeholder='ej. gasté 15 en almuerzo' onkeydown="if(event.key==='Enter')nat()"><button class="s" onclick="nat()">Anotar</button></div><p class="sm" style="color:#b02a2a">${msg}</p></div>`;
+  h+=`<div class="card"><h2>Meta de ahorro protegida</h2><div class="bar"><i style="width:${pct}%"></i></div><div class="sm">${m(prot)} de ${m(S.cfg.goal)} (${pct}%)${k.total>k.free?' · ya gastaste más que tu dinero libre':''}</div></div>`;
+  h+=`<div class="card"><h2>Resumen del mes</h2><div class="item"><span>Dinero libre del mes</span><b>${m(k.free)}</b></div><div class="item"><span>Gastado en el mes</span><b>${m(k.total)}</b></div><div class="item"><span>Te queda</span><b>${m(k.free-k.total)}</b></div><div class="item"><span>Días que quedan (con hoy)</span><b>${k.left}</b></div><div class="item"><span>Días con registro</span><b>${days}</b></div></div>`;
+  const td=k.ex.filter(e=>e.date===k.t);
+  h+=`<div class="card"><h2>Gastos de hoy · ${m(k.today)}</h2>${td.length?td.slice().reverse().map(e=>`<div class="item"><span>${esc(e.note||'Gasto')}${e.cat?` <span class="sm">· ${e.cat}</span>`:''}</span><span><b>${m(e.amt)}</b> <button class="s" onclick="edit(${e.id})">✎</button> <button class="d" onclick="del(${e.id})">✕</button></span></div>`).join(''):'<p class="sm">Aún no hay gastos hoy.</p>'}</div>`;
+ }
+ if(view==='hist'){
+  const g={};k.ex.forEach(e=>(g[e.date]=g[e.date]||[]).push(e));
+  const ds=Object.keys(g).sort().reverse();
+  h+=`<h1>Historial del mes</h1>`+(ds.length?ds.map(x=>{const l=g[x],s=l.reduce((a,e)=>a+e.amt,0);
+   return `<div class="card"><h2>${x.slice(8)}/${x.slice(5,7)} · ${m(s)}</h2>${l.map(e=>`<div class="item"><span>${esc(e.note||'Gasto')}${e.cat?` <span class="sm">· ${e.cat}</span>`:''}</span><span><b>${m(e.amt)}</b> <button class="d" onclick="del(${e.id})">✕</button></span></div>`).join('')}</div>`}).join(''):'<div class="card sm">Todavía no hay gastos este mes.</div>');
+ }
+ if(view==='set'){
+  h+=`<h1>Ajustes</h1><div class="card"><h2>Mis datos del mes</h2>${cfgForm('Guardar cambios')}</div>
+  <div class="card"><h2>Mis datos</h2><button class="s w" onclick="csv()">Exportar gastos (CSV)</button><button class="d w" onclick="reset()">Borrar todos los datos</button>
+  <p class="sm">Los datos se guardan solo en este navegador. El recordatorio funciona mientras la página esté abierta; una app instalada con avisos reales requeriría un servidor.</p></div>
+  <div class="card"><h2>Herramientas de demostración</h2><button class="s w" onclick="demo()">Cargar gastos de ejemplo del mes</button><button class="s w" onclick="nextDay()">Simular que pasa un día</button><button class="s w" onclick="S.off=0;save();render()">Volver a hoy</button></div>`;
+ }
+ A.innerHTML=h+`<nav>${[['home','Inicio'],['hist','Historial'],['set','Ajustes']].map(x=>`<button class="${view===x[0]?'on':''}" onclick="view='${x[0]}';msg='';render()">${x[1]}</button>`).join('')}</nav>`;
+}
+setInterval(()=>{
+ const c=S.cfg;if(!c||!c.rem)return;const t=ymd(now()),r=new Date();
+ const hm=String(r.getHours()).padStart(2,'0')+':'+String(r.getMinutes()).padStart(2,'0');
+ if(hm>=c.remAt&&!done(t)&&S.lastN!==t){S.lastN=t;save();
+  if(window.Notification&&Notification.permission==='granted')new Notification('Ahorra+',{body:'¿Ya anotaste tus gastos de hoy?'});
+  if(view==='home')render();}
+},20000);
+render();
+</script></body></html>
